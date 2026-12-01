@@ -1,0 +1,109 @@
+
+{% extends 'vision/base.html' %}
+{% load static %}
+
+{% block title %}Visión Artificial | VisionAI{% endblock %}
+
+{% block content %}
+
+<div class="container">
+
+    <section class="vision-header">
+        <h1>Detección de <span>rostros</span></h1>
+        <p>Activa tu cámara para comenzar el reconocimiento de rostros.</p>
+    </section>
+
+    <section class="camera-layout">
+
+        <div class="camera-panel">
+
+            <div class="camera-top">
+                <h2>Cámara en tiempo real</h2>
+
+                <div class="camera-status">
+                    <span class="status-dot"></span>
+                    <span id="estado-camara">Desconectada</span>
+                </div>
+            </div>
+
+            <div class="camera-container">
+
+                <video id="camera" autoplay playsinline muted></video>
+
+                <canvas id="overlay"></canvas>
+
+                <div class="camera-placeholder" id="placeholder">
+                    <p>Presiona iniciar cámara para comenzar.</p>
+                </div>
+
+            </div>
+
+            <div class="camera-controls">
+
+                <button class="btn btn-primary" id="iniciar">
+                    Iniciar cámara
+                </button>
+
+                <button class="btn btn-danger" id="detener" disabled>
+                    Detener cámara
+                </button>
+
+            </div>
+
+        </div>
+
+        <aside class="info-panel">
+
+            <div class="info-card">
+                <h3>Rostros detectados</h3>
+
+                <div class="counter" id="contador">
+                    0
+                </div>
+
+                <p>Personas identificadas en el fotograma actual.</p>
+            </div>
+
+            <div class="info-card">
+                <h3>Información del sistema</h3>
+
+                <div class="info-item">
+                    <span>Tecnología</span>
+                    <strong>OpenCV</strong>
+                </div>
+
+                <div class="info-item">
+                    <span>Lenguaje</span>
+                    <strong>Python</strong>
+                </div>
+
+                <div class="info-item">
+                    <span>Modelo</span>
+                    <strong>Haar Cascade</strong>
+                </div>
+            </div>
+
+        </aside>
+
+    </section>
+
+    <section class="instructions">
+        <h3>¿Cómo funciona?</h3>
+        <p>
+            El sistema captura fotogramas de la cámara, los envía
+            al servidor Django y utiliza OpenCV para detectar
+            rostros. Los resultados se muestran sobre el video.
+        </p>
+    </section>
+
+    <form id="csrf-form" data-url="{% url 'detect_faces' %}">
+        {% csrf_token %}
+    </form>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'vision/js/camera.js' %}"></script>
+{% endblock %}

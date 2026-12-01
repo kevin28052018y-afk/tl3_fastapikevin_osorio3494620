@@ -1,0 +1,38 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Vision Artificial{% endblock %}</title>
+
+    <link rel="icon" type="image/svg+xml" href="{% static 'vision/img/favicon.svg' %}">
+    <link rel="stylesheet" href="{% static 'vision/css/styles.css' %}">
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="{% url 'inicio' %}" class="logo">
+            Vision<span>AI</span>
+        </a>
+
+        <div class="nav-links">
+            <a href="{% url 'inicio' %}">Inicio</a>
+            <a href="{% url 'vision' %}">Visión artificial</a>
+        </div>
+    </nav>
+
+    <main>
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <footer class="footer">
+        <p>Proyecto de Machine Learning - Visión Artificial</p>
+    </footer>
+
+    {% block scripts %}
+    {% endblock %}
+
+</body>
+</html>

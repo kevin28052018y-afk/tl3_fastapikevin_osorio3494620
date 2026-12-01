@@ -1,0 +1,76 @@
+
+{% extends 'vision/base.html' %}
+
+{% block title %}Inicio | VisionAI{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+    <div class="hero-content">
+
+        <span class="hero-tag">PROYECTO DE MACHINE LEARNING</span>
+
+        <h1>
+            Inteligencia artificial
+            <span>y visión computacional</span>
+        </h1>
+
+        <p>
+            Explora una aplicación de visión artificial capaz de
+            detectar rostros en tiempo real utilizando la cámara
+            de tu dispositivo.
+        </p>
+
+        <div class="hero-buttons">
+            <a href="{% url 'vision' %}" class="btn btn-primary">
+                Comenzar
+            </a>
+
+            <a href="#caracteristicas" class="btn btn-secondary">
+                Conocer más
+            </a>
+        </div>
+
+    </div>
+</section>
+
+<section class="section container" id="caracteristicas">
+
+    <h2 class="section-title">Características principales</h2>
+
+    <p class="section-description">
+        Funcionalidades principales de nuestro sistema de visión artificial.
+    </p>
+
+<div class="features">
+
+    <article class="feature-card">
+        <h3>Cámara en vivo</h3>
+        <p>
+            Utiliza la cámara de tu dispositivo para capturar
+            imágenes en tiempo real.
+        </p>
+    </article>
+
+    <article class="feature-card">
+        <h3>Detección de rostros</h3>
+        <p>
+            Identifica rostros en las imágenes mediante
+            técnicas de visión artificial.
+        </p>
+    </article>
+
+    <article class="feature-card">
+        <h3>Procesamiento de imágenes</h3>
+        <p>
+            Procesa los fotogramas utilizando Python
+            y OpenCV.
+        </p>
+    </article>
+
+</div>
+
+
+</section>
+
+{% endblock %}

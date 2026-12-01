@@ -1,11 +1,16 @@
+import os
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Clave solo para desarrollo. Cámbiala si despliegas a producción.
-SECRET_KEY = "django-insecure-cambia-esta-clave-en-produccion"
+# En Vercel define SECRET_KEY como variable de entorno
+SECRET_KEY = os.environ.get("SECRET_KEY", "django-insecure-cambia-esta-clave-en-produccion")
 
-DEBUG = True
+# Vercel define la variable VERCEL; ahí DEBUG se apaga
+DEBUG = not os.environ.get("VERCEL")
+
+# URL base de la API (backend FastAPI). En Vercel defínela como variable de entorno.
+API_URL = os.environ.get("API_URL", "https://tl3fastapikevinosorio3494620-production.up.railway.app").rstrip("/")
 
 ALLOWED_HOSTS = ["*"]
 

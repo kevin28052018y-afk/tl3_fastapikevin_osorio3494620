@@ -49,10 +49,10 @@
 </footer>
 
 <script>
-    // En local usa la API local; en Railway usa la API pública
+    // En local usa la API local; en produccion usa la URL configurada en la variable API_URL
     const URL_API = (location.hostname === '127.0.0.1' || location.hostname === 'localhost')
         ? 'http://127.0.0.1:8000/predict'
-        : 'https://tl3fastapikevinosorio3494620-production.up.railway.app/predict';
+        : '{{ api_url }}/predict';
 
     document.getElementById('btnCalcular').addEventListener('click', async () => {
         const area = parseFloat(document.getElementById('metros').value);

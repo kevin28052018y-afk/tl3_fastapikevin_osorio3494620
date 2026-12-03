@@ -1,7 +1,7 @@
-
 const video = document.getElementById("camera");
 const canvas = document.getElementById("overlay");
 const context = canvas.getContext("2d");
+const caja = document.getElementById("camera-box");
 
 const iniciar = document.getElementById("iniciar");
 const detener = document.getElementById("detener");
@@ -17,10 +17,10 @@ let ejecutando = false;
 let procesando = false;
 
 
-// Mostrar estado
-function cambiarEstado(mensaje, color) {
+// Muestra el estado actual. tipo: "ok", "warn", "error" o "" (neutro)
+function cambiarEstado(mensaje, tipo = "") {
     estado.textContent = mensaje;
-    estado.style.color = color;
+    estado.className = tipo ? "estado " + tipo : "estado";
 }
 
 
@@ -29,7 +29,7 @@ iniciar.addEventListener("click", async () => {
 
     try {
 
-        cambiarEstado("Solicitando acceso...", "#fbbf24");
+        cambiarEstado("Solicitando acceso a la cámara...", "warn");
 
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
             throw new Error("El navegador no permite acceder a la cámara.");
@@ -55,9 +55,13 @@ iniciar.addEventListener("click", async () => {
         canvas.width = video.videoWidth;
         canvas.height = video.videoHeight;
 
+        // La caja toma la proporción real de la cámara para que
+        // los recuadros coincidan con el video.
+        caja.style.aspectRatio = video.videoWidth + " / " + video.videoHeight;
+
         placeholder.style.display = "none";
 
-        cambiarEstado("Cámara activa", "#22c55e");
+        cambiarEstado("Cámara activa", "ok");
 
         iniciar.disabled = true;
         detener.disabled = false;
@@ -70,7 +74,7 @@ iniciar.addEventListener("click", async () => {
 
         console.error("Error al iniciar cámara:", error);
 
-        cambiarEstado(error.message, "#ef4444");
+        cambiarEstado(error.message, "error");
 
         if (stream) {
             stream.getTracks().forEach(track => track.stop());
@@ -82,7 +86,7 @@ iniciar.addEventListener("click", async () => {
 });
 
 
-// Capturar y enviar imágenes
+// Capturar y enviar imágenes al servidor
 async function procesarFotogramas() {
 
     if (!ejecutando || procesando) return;
@@ -98,14 +102,8 @@ async function procesarFotogramas() {
             captura.width = video.videoWidth;
             captura.height = video.videoHeight;
 
-            const capturaContext = captura.getContext("2d");
-
-            capturaContext.drawImage(
-                video,
-                0,
-                0,
-                captura.width,
-                captura.height
+            captura.getContext("2d").drawImage(
+                video, 0, 0, captura.width, captura.height
             );
 
             const blob = await new Promise(resolve => {
@@ -132,9 +130,6 @@ async function procesarFotogramas() {
             });
 
             const resultado = await respuesta.json();
-            console.log("RESPUESTA DEL SERVIDOR:", resultado);
-
-            console.log("Respuesta de Django:", resultado);
 
             if (!respuesta.ok) {
                 throw new Error(resultado.error || "Error del servidor.");
@@ -148,7 +143,7 @@ async function procesarFotogramas() {
 
             console.error("Error de detección:", error);
 
-            cambiarEstado("Error: " + error.message, "#ef4444");
+            cambiarEstado("Error: " + error.message, "error");
 
         } finally {
 
@@ -165,44 +160,27 @@ async function procesarFotogramas() {
 }
 
 
-// Dibujar rectángulos
+// Dibujar un recuadro por cada rostro
 function dibujarRostros(resultado) {
 
     context.clearRect(0, 0, canvas.width, canvas.height);
 
     const rostros = resultado.rostros || [];
 
+    context.strokeStyle = "#1a7f37";
+    context.lineWidth = 3;
+
     rostros.forEach(rostro => {
-
-        context.strokeStyle = "#22c55e";
-        context.lineWidth = 3;
-
-        context.strokeRect(
-            rostro.x,
-            rostro.y,
-            rostro.width,
-            rostro.height
-        );
-
-        context.fillStyle = "#22c55e";
-        context.font = "16px Arial";
-
-        context.fillText(
-            "Rostro detectado",
-            rostro.x,
-            Math.max(rostro.y - 10, 20)
-        );
-
+        context.strokeRect(rostro.x, rostro.y, rostro.width, rostro.height);
     });
 
     contador.textContent = resultado.total;
 
-    cambiarEstado(
-        resultado.total > 0
-            ? "Rostro detectado"
-            : "Buscando rostros...",
-        resultado.total > 0 ? "#22c55e" : "#fbbf24"
-    );
+    if (resultado.total > 0) {
+        cambiarEstado("Rostro detectado", "ok");
+    } else {
+        cambiarEstado("Buscando rostros...", "warn");
+    }
 
 }
 
@@ -210,28 +188,26 @@ function dibujarRostros(resultado) {
 // Detener cámara
 detener.addEventListener("click", detenerCamara);
 
-
 function detenerCamara() {
 
     ejecutando = false;
 
     if (stream) {
-
         stream.getTracks().forEach(track => track.stop());
-
         stream = null;
-
     }
 
     video.srcObject = null;
 
     context.clearRect(0, 0, canvas.width, canvas.height);
 
+    caja.style.aspectRatio = "";
+
     placeholder.style.display = "flex";
 
     contador.textContent = "0";
 
-    cambiarEstado("Cámara desactivada", "#fbbf24");
+    cambiarEstado("Cámara apagada");
 
     iniciar.disabled = false;
     detener.disabled = true;
